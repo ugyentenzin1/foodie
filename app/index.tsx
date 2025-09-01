@@ -1,15 +1,18 @@
-import { Text, View } from "react-native";
+import { Redirect } from "expo-router";
+import { useAuth } from "./authContext";
 
 export default function Index() {
-  return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Text>Edit app/index.tsx to edit this screen.</Text>
-    </View>
-  );
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    // You can show a loading screen here
+    return null;
+  }
+
+  // Redirect based on authentication status
+  if (user) {
+    return <Redirect href="/(tabs)" />;
+  } else {
+    return <Redirect href="/auth" />;
+  }
 }
