@@ -10,6 +10,7 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useCart } from "../context/cartContext";
 
 const categories = [
   { id: 1, name: "All", active: true },
@@ -80,6 +81,7 @@ const products = [
 export default function ProductsScreen() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const { addToCart, isInCart, totalItems } = useCart();
 
   const filteredProducts = products.filter(product => {
     const matchesCategory = selectedCategory === "All" || product.category === selectedCategory;
@@ -87,6 +89,17 @@ export default function ProductsScreen() {
                          product.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
+
+  const handleAddToCart = (product: any) => {
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      category: product.category,
+      description: product.description,
+    });
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -173,9 +186,16 @@ export default function ProductsScreen() {
                     </Text>
                   </View>
                 </View>
-                <TouchableOpacity className="bg-orange-500 rounded-xl py-2 mt-3">
+                <TouchableOpacity 
+                  className={`rounded-xl py-2 mt-3 ${
+                    isInCart(product.id) 
+                      ? 'bg-green-500' 
+                      : 'bg-orange-500'
+                  }`}
+                  onPress={() => handleAddToCart(product)}
+                >
                   <Text className="text-white text-center font-semibold">
-                    Add to Cart
+                    {isInCart(product.id) ? 'Added to Cart' : 'Add to Cart'}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -183,6 +203,28 @@ export default function ProductsScreen() {
           ))}
         </View>
       </ScrollView>
+      
+      {/* Floating Cart Button */}
+      {totalItems > 0 && (
+        <TouchableOpacity
+          onPress={() => router.push('/(tabs)/cart')}
+          className="absolute bottom-6 right-6 bg-orange-500 rounded-full w-16 h-16 items-center justify-center shadow-lg"
+          style={{
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.3,
+            shadowRadius: 8,
+            elevation: 8,
+          }}
+        >
+          <Ionicons name="cart" size={24} color="white" />
+          <View className="absolute -top-2 -right-2 bg-red-500 rounded-full w-6 h-6 items-center justify-center">
+            <Text className="text-white text-xs font-bold">
+              {totalItems > 99 ? '99+' : totalItems}
+            </Text>
+          </View>
+        </TouchableOpacity>
+      )}
     </SafeAreaView>
   );
 }

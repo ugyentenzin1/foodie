@@ -24,12 +24,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="search"
+        name="cart"
         options={{
-          title: "Search",
+          title: "Cart",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? "search" : "search-outline"}
+              name={focused ? "cart" : "cart-outline"}
               size={24}
               color={color}
             />

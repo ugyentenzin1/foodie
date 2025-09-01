@@ -11,7 +11,7 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useAuth } from "./authContext";
+import { useAuth } from "../context/authContext";
 
 type AuthMode = "login" | "signup" | "forgot";
 

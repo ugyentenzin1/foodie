@@ -1,54 +1,86 @@
+import { Ionicons } from "@expo/vector-icons";
+import { router } from 'expo-router';
 import React from "react";
 import {
-    Image,
     ScrollView,
     Text,
     TouchableOpacity,
-    View,
+    View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-const orders = [
-  {
-    id: 1,
-    restaurant: "Pizza Palace",
-    items: ["Margherita Pizza", "Coke"],
-    total: "$15.99",
-    status: "Delivered",
-    date: "Today, 2:30 PM",
-    image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=400",
-  },
-  {
-    id: 2,
-    restaurant: "Burger House",
-    items: ["Classic Burger", "Fries"],
-    total: "$12.99",
-    status: "On the way",
-    date: "Yesterday, 7:15 PM",
-    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400",
-  },
-  {
-    id: 3,
-    restaurant: "Sushi Master",
-    items: ["California Roll", "Miso Soup"],
-    total: "$18.99",
-    status: "Delivered",
-    date: "Dec 15, 1:45 PM",
-    image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400",
-  },
-];
+import { useAuth } from "../../context/authContext";
+import { useOrders } from "../../context/ordersContext";
 
 export default function OrdersScreen() {
+  const { getOrdersByUser } = useOrders();
+  const { user } = useAuth();
+  
+  const userOrders = user ? getOrdersByUser(user.id) : [];
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Delivered":
         return "#4CAF50";
-      case "On the way":
+      case "Processing":
         return "#FF9800";
+      case "Pending":
+        return "#2196F3";
+      case "Cancelled":
+        return "#F44336";
       default:
         return "#666";
     }
   };
+
+  const formatDate = (date: Date) => {
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - date.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 1) {
+      return "Today, " + date.toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit',
+        hour12: true 
+      });
+    } else if (diffDays === 2) {
+      return "Yesterday, " + date.toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit',
+        hour12: true 
+      });
+    } else {
+      return date.toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric',
+        hour: 'numeric', 
+        minute: '2-digit',
+        hour12: true 
+      });
+    }
+  };
+
+  if (userOrders.length === 0) {
+    return (
+      <SafeAreaView className="flex-1 bg-white">
+        <View className="flex-1 justify-center items-center px-4">
+          <View className="w-24 h-24 bg-gray-100 rounded-full items-center justify-center mb-6">
+            <Ionicons name="receipt-outline" size={48} color="#999" />
+          </View>
+          <Text className="text-xl font-semibold text-gray-800 mb-2">No orders yet</Text>
+          <Text className="text-gray-500 text-center mb-6">
+            Start shopping to see your order history
+          </Text>
+          <TouchableOpacity 
+            className="bg-orange-500 px-8 py-3 rounded-full"
+            onPress={() => router.push("/products")}
+          >
+            <Text className="text-white font-semibold text-lg">Browse Products</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -57,21 +89,17 @@ export default function OrdersScreen() {
       </View>
 
       <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
-        {orders.map((order) => (
+        {userOrders.map((order) => (
           <TouchableOpacity
             key={order.id}
             className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100"
           >
             <View className="flex-row items-center mb-4">
-              <Image
-                source={{ uri: order.image }}
-                className="w-16 h-16 rounded-xl"
-              />
-              <View className="flex-1 ml-4">
+              <View className="flex-1">
                 <Text className="text-lg font-semibold text-gray-800">
-                  {order.restaurant}
+                  Order #{order.id}
                 </Text>
-                <Text className="text-gray-500 text-sm">{order.date}</Text>
+                <Text className="text-gray-500 text-sm">{formatDate(order.orderDate)}</Text>
               </View>
               <View className="items-end">
                 <Text
@@ -81,7 +109,7 @@ export default function OrdersScreen() {
                   {order.status}
                 </Text>
                 <Text className="text-orange-500 font-bold text-lg">
-                  {order.total}
+                  {order.totalPrice}
                 </Text>
               </View>
             </View>
@@ -89,16 +117,19 @@ export default function OrdersScreen() {
             <View className="border-t border-gray-100 pt-4">
               <Text className="text-gray-600 text-sm mb-2">Order Items:</Text>
               {order.items.map((item, index) => (
-                <Text key={index} className="text-gray-800 text-sm">
-                  • {item}
-                </Text>
+                <View key={index} className="flex-row justify-between items-center mb-1">
+                  <Text className="text-gray-800 text-sm">
+                    • {item.name} x{item.quantity}
+                  </Text>
+                  <Text className="text-gray-600 text-sm">{item.price}</Text>
+                </View>
               ))}
             </View>
 
             <View className="flex-row mt-4 pt-4 border-t border-gray-100">
               <TouchableOpacity className="flex-1 bg-gray-100 py-3 rounded-xl mr-2">
                 <Text className="text-center text-gray-700 font-medium">
-                  Reorder
+                  Track Order
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity className="flex-1 bg-orange-500 py-3 rounded-xl ml-2">
