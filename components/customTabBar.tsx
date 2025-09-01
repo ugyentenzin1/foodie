@@ -61,8 +61,17 @@ export default function CustomTabBar({ state, descriptors, navigation }: CustomT
               onLongPress={onLongPress}
               style={styles.tab}
             >
-              {options.tabBarIcon?.({ color: isFocused ? '#FF6B35' : '#8E8E93', focused: isFocused })}
-              <Text style={[styles.tabLabel, { color: isFocused ? '#FF6B35' : '#8E8E93' }]}>
+              {options.tabBarIcon?.({ 
+                color: '#FFFFFF', // White for both focused and unfocused
+                focused: isFocused 
+              })}
+              <Text style={[
+                styles.tabLabel, 
+                { 
+                  color: '#FFFFFF', // White text for both
+                  fontWeight: isFocused ? '600' : '400' // Bold for focused
+                }
+              ]}>
                 {label}
               </Text>
             </TouchableOpacity>
@@ -76,7 +85,7 @@ export default function CustomTabBar({ state, descriptors, navigation }: CustomT
         onPress={handleProductsPress}
         activeOpacity={0.8}
       >
-        <Ionicons name="add" size={28} color="white" />
+        <Ionicons name="add" size={28} color="#FF6B35" />
       </TouchableOpacity>
     </View>
   );
@@ -85,15 +94,16 @@ export default function CustomTabBar({ state, descriptors, navigation }: CustomT
 const styles = StyleSheet.create({
   container: {
     position: 'relative',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FF6B35', // Primary theme color
     borderTopWidth: 1,
-    borderTopColor: '#E5E5EA',
+    borderTopColor: '#FF6B35',
   },
   tabBar: {
     flexDirection: 'row',
     paddingBottom: 20, // Increased bottom padding to make room for FAB
     paddingTop: 12,
     height: 100, // Increased height to accommodate FAB
+    backgroundColor: '#FF6B35', // Primary theme color
   },
   tab: {
     flex: 1,
@@ -113,7 +123,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#FF6B35',
+    backgroundColor: '#FFFFFF', // White FAB for contrast
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 10,
@@ -125,7 +135,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 8,
     // Add a subtle border for better definition
-    // borderWidth: 3,
-    // borderColor: '#FFFFFF',
+    borderWidth: 4,
+    borderColor: '#FFFFFF', // Primary theme color border
   },
 });

@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Link } from 'expo-router';
 import React from "react";
 import {
     Image,
@@ -64,7 +65,9 @@ export default function HomeScreen() {
               </View>
             </View>
             <TouchableOpacity className="w-10 h-10 bg-gray-100 rounded-full items-center justify-center">
-              <Ionicons name="person" size={20} color="#333" />
+              <Link asChild href="/profile">
+                <Ionicons name="person" size={20} color="#333" />
+              </Link>
             </TouchableOpacity>
           </View>
         </View>
